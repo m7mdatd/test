@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل عضوية — عيادة الذكاء للأسنان</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ هوية الألوان ============ */
+  :root {
+    /* لوني الهوية الأساسيان */
+    --brand-warm: #444333;   /* دافئ */
+    --brand-cool: #445556;   /* بارد */
+
+    /* الوضع النهاري */
+    --bg:          #F4F2ED;
+    --bg-glow:     #ECE9E1;
+    --card:        #FCFBF8;
+    --text:        #2E2D27;
+    --text-muted:  #6E6C62;
+    --field-bg:    #FFFFFF;
+    --border:      #DFDBD1;
+    --warm:        #444333;
+    --cool:        #445556;
+    --warm-on:     #F6F4EE;
+    --error:       #9F3A2E;
+    --shadow:      0 24px 60px -28px rgba(68, 67, 51, .35);
+  }
+
+  [data-theme="dark"] {
+    --bg:          #1A1A18;
+    --bg-glow:     #131311;
+    --card:        #25241F;
+    --text:        #ECE9E1;
+    --text-muted:  #A3A095;
+    --field-bg:    #1E1E1B;
+    --border:      #3A3A34;
+    --warm:        #C9C1AC;   /* الدافئ مُفتَّح ليظهر على الداكن */
+    --cool:        #8EA2A5;   /* البارد مُفتَّح */
+    --warm-on:     #25241F;
+    --error:       #E08A7B;
+    --shadow:      0 24px 60px -26px rgba(0, 0, 0, .6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, var(--bg-glow), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.6;
+    transition: background-color .5s ease, color .5s ease;
+  }
+
+  /* ============ الترويسة ============ */
+  header {
+    width: min(560px, 100% - 2.5rem);
+    margin: 1.6rem auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand { display: flex; align-items: center; gap: .65rem; }
+
+  .brand .tooth {
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: background-color .5s ease, border-color .5s ease;
+  }
+  .brand .tooth svg { width: 22px; height: 22px; }
+  .brand .tooth path { fill: var(--warm); transition: fill .5s ease; }
+
+  .brand .name { display: flex; flex-direction: column; line-height: 1.25; }
+  .brand .name b { font-weight: 700; font-size: .98rem; color: var(--text); }
+  .brand .name span { font-size: .72rem; color: var(--text-muted); font-weight: 400; }
+
+  /* مبدّل الثيم */
+  .theme-toggle {
+    position: relative;
+    width: 64px; height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--field-bg);
+    cursor: pointer;
+    display: flex; align-items: center;
+    padding: 0 5px;
+    transition: background-color .5s ease, border-color .5s ease;
+  }
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--cool);
+    outline-offset: 2px;
+  }
+  .theme-toggle .knob {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 25px; height: 25px;
+    border-radius: 50%;
+    background: var(--warm);
+    display: grid; place-items: center;
+    transition: transform .45s cubic-bezier(.5,.05,.3,1), background-color .5s ease;
+  }
+  [data-theme="dark"] .theme-toggle .knob { transform: translateX(-30px); }
+  .theme-toggle .knob svg { width: 15px; height: 15px; fill: var(--warm-on); }
+  .theme-toggle .icon-sun  { display: block; }
+  .theme-toggle .icon-moon { display: none; }
+  [data-theme="dark"] .theme-toggle .icon-sun  { display: none; }
+  [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+  /* ============ البطاقة ============ */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.6rem 1.25rem 2.5rem;
+  }
+
+  .card {
+    width: min(560px, 100%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: background-color .5s ease, border-color .5s ease, box-shadow .5s ease;
+  }
+
+  /* الخط الرفيع الذي يمزج اللونين أعلى البطاقة */
+  .hairline {
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-warm), var(--brand-cool));
+  }
+
+  .card-body { padding: 2rem 1.9rem 2.1rem; }
+
+  .head { margin-bottom: 1.6rem; }
+  .head h1 {
+    color: var(--warm);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -.2px;
+    transition: color .5s ease;
+  }
+  .head p { color: var(--text-muted); font-size: .92rem; margin-top: .35rem; }
+
+  /* ============ الحقول ============ */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.1rem; }
+  .field { display: flex; flex-direction: column; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: .45rem;
+  }
+  label .req { color: var(--cool); margin-inline-start: 2px; }
+
+  .control { position: relative; }
+
+  input, select {
+    width: 100%;
+    font-family: inherit;
+    font-size: .95rem;
+    color: var(--text);
+    background: var(--field-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: .72rem .85rem;
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .5s ease, color .5s ease;
+    appearance: none;
+  }
+  input::placeholder { color: var(--text-muted); opacity: .8; }
+
+  /* التفاعل والتركيز باللون البارد */
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--cool);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cool) 18%, transparent);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath fill='%23445556' d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left .9rem center;
+    padding-inline-start: 2.4rem;
+  }
+
+  /* زر إظهار كلمة المرور */
+  .toggle-pass {
+    position: absolute;
+    inset-inline-start: .6rem;
+    top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    padding: 4px; color: var(--text-muted);
+    display: grid; place-items: center;
+  }
+  .toggle-pass svg { width: 19px; height: 19px; fill: currentColor; }
+  .control:has(.toggle-pass) input { padding-inline-start: 2.6rem; }
+
+  /* رسائل الخطأ */
+  .error-msg {
+    color: var(--error);
+    font-size: .78rem;
+    margin-top: .4rem;
+    min-height: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity .25s ease, max-height .25s ease, margin .25s ease;
+  }
+  .field.invalid .error-msg { opacity: 1; max-height: 40px; }
+  .field.invalid input,
+  .field.invalid select {
+    border-color: var(--error);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 14%, transparent);
+  }
+
+  /* الموافقة على الشروط */
+  .terms {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+  }
+  .terms .row { display: flex; gap: .6rem; align-items: flex-start; cursor: pointer; }
+  .terms input[type="checkbox"] {
+    width: 19px; height: 19px;
+    min-width: 19px;
+    margin-top: 2px;
+    accent-color: var(--cool);
+    cursor: pointer;
+  }
+  .terms .row span { font-size: .85rem; color: var(--text-muted); }
+  .terms .row a { color: var(--cool); text-decoration: none; font-weight: 500; }
+  .terms .row a:hover { text-decoration: underline; }
+
+  /* الزر الرئيسي باللون الدافئ */
+  .submit {
+    grid-column: 1 / -1;
+    margin-top: .5rem;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--warm-on);
+    background: var(--warm);
+    border: none;
+    border-radius: 12px;
+    padding: .92rem;
+    cursor: pointer;
+    transition: transform .15s ease, filter .25s ease, background-color .5s ease, color .5s ease;
+  }
+  .submit:hover { filter: brightness(1.08); }
+  .submit:active { transform: scale(.985); }
+  .submit:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; }
+
+  .login-hint {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: .85rem;
+    color: var(--text-muted);
+    margin-top: .3rem;
+  }
+  .login-hint a { color: var(--cool); font-weight: 500; text-decoration: none; }
+  .login-hint a:hover { text-decoration: underline; }
+
+  /* ============ بطاقة النجاح ============ */
+  .success { text-align: center; padding: .5rem 0; }
+  .success .check {
+    width: 70px; height: 70px;
+    margin: 0 auto 1.1rem;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: color-mix(in srgb, var(--cool) 16%, transparent);
+  }
+  .success .check svg { width: 34px; height: 34px; stroke: var(--cool); }
+  .success h2 { color: var(--warm); font-size: 1.35rem; transition: color .5s ease; }
+  .success > p { color: var(--text-muted); font-size: .92rem; margin-top: .4rem; }
+
+  .summary {
+    text-align: right;
+    margin: 1.5rem 0 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .summary .line {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding: .8rem 1rem;
+    font-size: .9rem;
+  }
+  .summary .line:not(:last-child) { border-bottom: 1px solid var(--border); }
+  .summary .line .k { color: var(--text-muted); }
+  .summary .line .v { color: var(--text); font-weight: 500; }
+  .summary .line.id .v { color: var(--cool); font-weight: 700; letter-spacing: .5px; }
+
+  .ghost-btn {
+    width: 100%;
+    font-family: inherit; font-weight: 600; font-size: .95rem;
+    color: var(--warm);
+    background: transparent;
+    border: 1.5px solid var(--warm);
+    border-radius: 12px;
+    padding: .82rem;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .5s ease;
+  }
+  .ghost-btn:hover { background: var(--warm); color: var(--warm-on); }
+  .ghost-btn:focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; }
+
+  .hidden { display: none; }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: .75rem;
+    padding: 0 1rem 1.4rem;
+  }
+
+  /* ============ الجوال ============ */
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr; }
+    .card-body { padding: 1.6rem 1.35rem 1.8rem; }
+    .head h1 { font-size: 1.32rem; }
+  }
+
+  /* ============ احترام تقليل الحركة ============ */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: .001ms !important;
+      animation-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="tooth" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2.6c-4.1 0-6.6 2.1-6.6 5.6 0 2.5 1 3.6 1.5 6 .35 1.7.6 4.9 1.9 6.1 1 .9 1.9-.2 2.2-2.4.3-2.1.6-3.4 1-4.1.4.7.7 2 1 4.1.3 2.2 1.2 3.3 2.2 2.4 1.3-1.2 1.55-4.4 1.9-6.1.5-2.4 1.5-3.5 1.5-6 0-3.5-2.5-5.6-6.6-5.6z"/>
+      </svg>
+    </div>
+    <div class="name">
+      <b>عيادة الذكاء للأسنان</b>
+      <span>تسجيل عضوية المرضى</span>
+    </div>
+  </div>
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تبديل الوضع الليلي والنهاري">
+    <span class="knob">
+      <svg class="icon-sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 110-10 5 5 0 010 10zm0-13a1 1 0 011 1v1a1 1 0 11-2 0V5a1 1 0 011-1zm0 14a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM4 12a1 1 0 011-1H6a1 1 0 110 2H5a1 1 0 01-1-1zm14 0a1 1 0 011-1h1a1 1 0 110 2h-1a1 1 0 01-1-1zM6.34 6.34a1 1 0 011.41 0l.71.71A1 1 0 117.05 8.46l-.71-.71a1 1 0 010-1.41zm9.49 9.49a1 1 0 011.41 0l.71.71a1 1 0 11-1.41 1.41l-.71-.71a1 1 0 010-1.41zM17.66 6.34a1 1 0 010 1.41l-.71.71a1 1 0 11-1.41-1.41l.71-.71a1 1 0 011.41 0zM8.46 16.95a1 1 0 010 1.41l-.71.71a1 1 0 11-1.41-1.41l.71-.71a1 1 0 011.41 0z"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M12.74 2.32a.75.75 0 01.2.83A7.5 7.5 0 0021.6 12.9a.75.75 0 01.83 1A9 9 0 1110.6 1.5a.75.75 0 01.83.2c.34.18.43.4.31.62z"/></svg>
+    </span>
+  </button>
+</header>
+
+<main>
+  <div class="card">
+    <div class="hairline"></div>
+    <div class="card-body">
+
+      <!-- نموذج التسجيل -->
+      <div id="formView">
+        <div class="head">
+          <h1>تسجيل عضوية جديدة</h1>
+          <p>أنشئ حسابك للوصول إلى مواعيدك وملفك الطبي بسهولة.</p>
+        </div>
+
+        <form id="regForm" novalidate>
+          <div class="grid">
+
+            <div class="field full" data-field="name">
+              <label for="name">الاسم الكامل <span class="req">*</span></label>
+              <div class="control">
+                <input type="text" id="name" placeholder="الاسم كما في الهوية" autocomplete="name">
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="email">
+              <label for="email">البريد الإلكتروني <span class="req">*</span></label>
+              <div class="control">
+                <input type="email" id="email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="phone">
+              <label for="phone">رقم الجوال <span class="req">*</span></label>
+              <div class="control">
+                <input type="tel" id="phone" placeholder="05XXXXXXXX" autocomplete="tel" dir="ltr" maxlength="10" inputmode="numeric">
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="birth">
+              <label for="birth">تاريخ الميلاد <span class="req">*</span></label>
+              <div class="control">
+                <input type="date" id="birth">
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="gender">
+              <label for="gender">الجنس <span class="req">*</span></label>
+              <div class="control">
+                <select id="gender">
+                  <option value="" disabled selected>اختر…</option>
+                  <option value="ذكر">ذكر</option>
+                  <option value="أنثى">أنثى</option>
+                </select>
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="password">
+              <label for="password">كلمة المرور <span class="req">*</span></label>
+              <div class="control">
+                <input type="password" id="password" placeholder="8 أحرف على الأقل" autocomplete="new-password">
+                <button type="button" class="toggle-pass" data-target="password" aria-label="إظهار كلمة المرور">
+                  <svg viewBox="0 0 24 24"><path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                </button>
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="field" data-field="confirm">
+              <label for="confirm">تأكيد كلمة المرور <span class="req">*</span></label>
+              <div class="control">
+                <input type="password" id="confirm" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+                <button type="button" class="toggle-pass" data-target="confirm" aria-label="إظهار كلمة المرور">
+                  <svg viewBox="0 0 24 24"><path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                </button>
+              </div>
+              <span class="error-msg"></span>
+            </div>
+
+            <div class="terms field" data-field="terms">
+              <label class="row" for="terms">
+                <input type="checkbox" id="terms">
+                <span>أوافق على <a href="#" onclick="return false">الشروط والأحكام</a> وسياسة الخصوصية الخاصة بالعيادة.</span>
+              </label>
+              <span class="error-msg"></span>
+            </div>
+
+            <button type="submit" class="submit">إنشاء العضوية</button>
+
+            <p class="login-hint">لديك حساب بالفعل؟ <a href="#" onclick="return false">تسجيل الدخول</a></p>
+          </div>
+        </form>
+      </div>
+
+      <!-- بطاقة النجاح -->
+      <div id="successView" class="success hidden">
+        <div class="check">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h2>تم إنشاء عضويتك</h2>
+        <p>أهلاً بك في عيادة الذكاء للأسنان. هذه تفاصيل حسابك:</p>
+
+        <div class="summary" id="summary"></div>
+
+        <button type="button" class="ghost-btn" id="resetBtn">تسجيل عضو آخر</button>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer>© عيادة الذكاء للأسنان — جميع الحقوق محفوظة</footer>
+
+<script>
+  /* ===== مبدّل الثيم ===== */
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  try {
+    const saved = localStorage.getItem('clinic-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch (e) {}
+  toggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('clinic-theme', next); } catch (e) {}
+  });
+
+  /* ===== إظهار/إخفاء كلمة المرور ===== */
+  document.querySelectorAll('.toggle-pass').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  /* ===== ضبط أقصى تاريخ ميلاد = اليوم ===== */
+  const birthInput = document.getElementById('birth');
+  birthInput.max = new Date().toISOString().split('T')[0];
+
+  /* ===== أدوات الأخطاء ===== */
+  function setError(name, msg) {
+    const field = document.querySelector(`[data-field="${name}"]`);
+    field.classList.add('invalid');
+    field.querySelector('.error-msg').textContent = msg;
+  }
+  function clearError(name) {
+    const field = document.querySelector(`[data-field="${name}"]`);
+    field.classList.remove('invalid');
+    field.querySelector('.error-msg').textContent = '';
+  }
+  // إزالة الخطأ فور تعديل المستخدم للحقل
+  document.querySelectorAll('#regForm input, #regForm select').forEach(el => {
+    const fieldName = el.closest('[data-field]').dataset.field;
+    const evt = (el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'date') ? 'change' : 'input';
+    el.addEventListener(evt, () => clearError(fieldName));
+  });
+
+  /* ===== التحقق والإرسال ===== */
+  const form = document.getElementById('regForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let ok = true;
+
+    const name    = document.getElementById('name').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const phone   = document.getElementById('phone').value.trim();
+    const birth   = document.getElementById('birth').value;
+    const gender  = document.getElementById('gender').value;
+    const pass    = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm').value;
+    const terms   = document.getElementById('terms').checked;
+
+    // الاسم
+    if (!name) { setError('name', 'الرجاء إدخال الاسم الكامل'); ok = false; }
+    else if (name.length < 3) { setError('name', 'الاسم قصير جدًا'); ok = false; }
+
+    // البريد
+    if (!email) { setError('email', 'الرجاء إدخال البريد الإلكتروني'); ok = false; }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'صيغة البريد الإلكتروني غير صحيحة'); ok = false; }
+
+    // الجوال (سعودي يبدأ بـ 05 ومكوّن من 10 أرقام)
+    if (!phone) { setError('phone', 'الرجاء إدخال رقم الجوال'); ok = false; }
+    else if (!/^05\d{8}$/.test(phone)) { setError('phone', 'أدخل رقم جوال سعودي صحيح يبدأ بـ 05'); ok = false; }
+
+    // تاريخ الميلاد
+    if (!birth) { setError('birth', 'الرجاء إدخال تاريخ الميلاد'); ok = false; }
+    else if (new Date(birth) > new Date()) { setError('birth', 'تاريخ الميلاد لا يمكن أن يكون في المستقبل'); ok = false; }
+
+    // الجنس
+    if (!gender) { setError('gender', 'الرجاء اختيار الجنس'); ok = false; }
+
+    // كلمة المرور
+    if (!pass) { setError('password', 'الرجاء إدخال كلمة المرور'); ok = false; }
+    else if (pass.length < 8) { setError('password', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل'); ok = false; }
+
+    // التأكيد
+    if (!confirm) { setError('confirm', 'الرجاء تأكيد كلمة المرور'); ok = false; }
+    else if (confirm !== pass) { setError('confirm', 'كلمتا المرور غير متطابقتين'); ok = false; }
+
+    // الشروط
+    if (!terms) { setError('terms', 'يجب الموافقة على الشروط والأحكام لإكمال التسجيل'); ok = false; }
+
+    if (!ok) {
+      const firstInvalid = document.querySelector('.field.invalid');
+      if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // نجاح: توليد رقم العضوية وعرض البطاقة
+    const memberId = 'SDC-' + new Date().getFullYear() + '-' +
+      Math.floor(1000 + Math.random() * 9000);
+
+    document.getElementById('summary').innerHTML = `
+      <div class="line"><span class="k">الاسم</span><span class="v">${escapeHtml(name)}</span></div>
+      <div class="line"><span class="k">البريد الإلكتروني</span><span class="v" dir="ltr">${escapeHtml(email)}</span></div>
+      <div class="line"><span class="k">رقم الجوال</span><span class="v" dir="ltr">${escapeHtml(phone)}</span></div>
+      <div class="line id"><span class="k">رقم العضوية</span><span class="v">${memberId}</span></div>
+    `;
+
+    document.getElementById('formView').classList.add('hidden');
+    document.getElementById('successView').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ===== العودة لتسجيل عضو آخر ===== */
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    form.reset();
+    document.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+    document.getElementById('successView').classList.add('hidden');
+    document.getElementById('formView').classList.remove('hidden');
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => (
+      { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+    ));
+  }
+</script>
+</body>
+</html>
